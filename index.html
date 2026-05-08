@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AmbessaQ</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: sans-serif; background: #0f172a; color: white; min-height: 100vh; }
+    .header { background: #1e40af; padding: 16px 20px; display: flex; align-items: center; gap: 10px; }
+    .header h1 { font-size: 20px; font-weight: 700; }
+    .header span { font-size: 12px; background: #22c55e; padding: 3px 10px; border-radius: 20px; color: white; }
+    .tabs { display: flex; background: #1e293b; }
+    .tab { flex: 1; padding: 12px; text-align: center; font-size: 14px; cursor: pointer; border-bottom: 2px solid transparent; color: #94a3b8; }
+    .tab.active { border-bottom: 2px solid #3b82f6; color: white; }
+    .screen { display: none; padding: 20px; }
+    .screen.active { display: block; }
+    .card { background: #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    .card h2 { font-size: 14px; color: #94a3b8; margin-bottom: 8px; }
+    .queue-num { font-size: 48px; font-weight: 700; color: #3b82f6; text-align: center; padding: 10px 0; }
+    .queue-label { text-align: center; font-size: 13px; color: #94a3b8; margin-bottom: 8px; }
+    .info-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .info-box { background: #0f172a; border-radius: 8px; padding: 12px; flex: 1; margin: 0 4px; text-align: center; }
+    .info-box .val { font-size: 20px; font-weight: 700; color: #22c55e; }
+    .info-box .lbl { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+    .btn { width: 100%; padding: 14px; border-radius: 10px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .btn-blue { background: #3b82f6; color: white; }
+    .btn-green { background: #22c55e; color: white; }
+    .btn-voice { background: #7c3aed; color: white; }
+    .stop-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #334155; }
+    .stop-name { font-size: 14px; font-weight: 600; }
+    .stop-count { font-size: 12px; color: #94a3b8; }
+    .bar-wrap { width: 80px; height: 8px; background: #334155; border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 4px; }
+    select, input { width: 100%; padding: 12px; border-radius: 8px; border: none; background: #0f172a; color: white; font-size: 14px; margin-bottom: 10px; }
+    .payment-box { background: #0f172a; border-radius: 8px; padding: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; margin-right: 6px; }
+    .alert-box { background: #7c3aed22; border: 1px solid #7c3aed; border-radius: 10px; padding: 14px; margin-bottom: 10px; font-size: 13px; color: #c4b5fd; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🦁 AmbessaQ</h1>
+  <span>Live</span>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('passenger')">Passenger</div>
+  <div class="tab" onclick="showTab('driver')">Driver</div>
+  <div class="tab" onclick="showTab('pay')">Pay</div>
+</div>
+
+<!-- PASSENGER SCREEN -->
+<div class="screen active" id="passenger">
+  <div class="card">
+    <h2>Your queue number</h2>
+    <div class="queue-num" id="queueNum">--</div>
+    <div class="queue-label" id="queueLabel">Select your station below</div>
+    <select id="stationSelect" onchange="joinQueue()">
+      <option value="">-- Select your station --</option>
+      <option value="Megenagna">Megenagna</option>
+      <option value="Koyefiche">Koyefiche</option>
+      <option value="Tafo">Tafo</option>
+      <option value="Bishoftu">Bishoftu</option>
+      <option value="Merkato">Merkato</option>
+    </select>
+  </div>
+
+  <div class="info-row">
+    <div class="info-box">
+      <div class="val" id="busTime">--</div>
+      <div class="lbl">Bus arriving</div>
+    </div>
+    <div class="info-box">
+      <div class="val" id="seatsLeft">--</div>
+      <div class="lbl">Seats left</div>
+    </div>
+    <div class="info-box">
+      <div class="val" id="waitCount">--</div>
+      <div class="lbl">Waiting</div>
+    </div>
+  </div>
+
+  <button class="btn btn-blue" onclick="showTab('pay')">Pay with Solana →</button>
+</div>
+
+<!-- DRIVER SCREEN -->
+<div class="screen" id="driver">
+  <div class="card">
+    <h2>Live demand — next stops</h2>
+    <div id="stopList"></div>
+  </div>
+  <button class="btn btn-voice" onclick="playVoiceAlert()">🔊 Play Amharic voice alert</button>
+  <div class="alert-box" id="voiceStatus" style="display:none">
+    ⏳ Loading voice alert...
+  </div>
+</div>
+
+<!-- PAY SCREEN -->
+<div class="screen" id="pay">
+  <div class="card">
+    <h2>Ticket payment</h2>
+    <div class="payment-box">
+      <div>
+        <div style="font-size:15px; font-weight:700;">6 ETB</div>
+        <div style="font-size:11px; color:#94a3b8;">via Solana blockchain</div>
+      </div>
+      <div style="font-size:12px; color:#22c55e;"><span class="status-dot"></span>Secure</div>
+    </div>
+    <input type="text" placeholder="Your Solana wallet address" id="walletInput" />
+    <button class="btn btn-green" onclick="simulatePay()">Confirm & Pay 6 ETB</button>
+    <div id="payStatus" style="margin-top:10px; text-align:center; font-size:13px; color:#22c55e;"></div>
+  </div>
+</div>
+
+<script>
+  const stops = [
+    { name: "Megenagna", waiting: 47, color: "#ef4444" },
+    { name: "Koyefiche", waiting: 31, color: "#f97316" },
+    { name: "Tafo", waiting: 14, color: "#22c55e" },
+    { name: "Bishoftu", waiting: 9, color: "#22c55e" },
+    { name: "Merkato", waiting: 23, color: "#eab308" }
+  ];
+
+  function showTab(tab) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(tab).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  function joinQueue() {
+    const station = document.getElementById('stationSelect').value;
+    if (!station) return;
+    const num = Math.floor(Math.random() * 20) + 1;
+    const stop = stops.find(s => s.name === station);
+    document.getElementById('queueNum').textContent = num;
+    document.getElementById('queueLabel').textContent = station + ' station · ' + (num - 1) + ' ahead of you';
+    document.getElementById('busTime').textContent = Math.floor(Math.random() * 15) + 3 + ' min';
+    document.getElementById('seatsLeft').textContent = Math.floor(Math.random() * 20) + 5;
+    document.getElementById('waitCount').textContent = stop ? stop.waiting : '--';
+  }
+
+  function buildStopList() {
+    const list = document.getElementById('stopList');
+    list.innerHTML = stops.map(s => {
+      const pct = Math.round((s.waiting / 50) * 100);
+      return '<div class="stop-row">' +
+        '<div><div class="stop-name">' + s.name + '</div>' +
+        '<div class="stop-count">' + s.waiting + ' waiting</div></div>' +
+        '<div class="bar-wrap"><div class="bar-fill" style="width:' + pct + '%;background:' + s.color + '"></div></div>' +
+        '</div>';
+    }).join('');
+  }
+
+  async function playVoiceAlert() {
+    const box = document.getElementById('voiceStatus');
+    box.style.display = 'block';
+    box.textContent = '⏳ Generating Amharic voice alert...';
+    try {
+      const res = await fetch('https://api.elevenlabs.io/v1/text-to-speech/21m00Tcm4TlvDq8ikWAM', {
+        method: 'POST',
+        headers: {
+          'xi-api-key': 'sk_a3b3e8214cf58c5ec902188edbc1c515cce9d86fe6ce0cbf',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          text: 'ትኩረት ይስጡ። በሜገናኛ ጣቢያ 47 መንገደኞች እየጠበቁ ነው። ይህ ቅድሚያ የሚሰጠው ጣቢያ ነው።',
+          model_id: 'eleven_multilingual_v2',
+          voice_settings: { stability: 0.5, similarity_boost: 0.75 }
+        })
+      });
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audio.play();
+      box.textContent = '🔊 Playing: "47 passengers waiting at Megenagna — priority stop!"';
+    } catch(e) {
+      box.textContent = '❌ Error playing voice. Check API key.';
+    }
+  }
+
+  function simulatePay() {
+    const wallet = document.getElementById('walletInput').value;
+    const status = document.getElementById('payStatus');
+    if (!wallet) { status.textContent = '⚠️ Please enter your wallet address'; status.style.color = '#f97316'; return; }
+    status.textContent = '⏳ Processing payment on Solana...';
+    setTimeout(() => {
+      status.textContent = '✅ Payment confirmed! Your ticket is valid. Board the next bus.';
+      status.style.color = '#22c55e';
+    }, 2000);
+  }
+
+  buildStopList();
+</script>
+</body>
+</html>
