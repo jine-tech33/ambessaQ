@@ -6,151 +6,304 @@
   <title>AmbessaQ</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: sans-serif; background: #0f172a; color: white; min-height: 100vh; }
-    .header { background: #1e40af; padding: 16px 20px; display: flex; align-items: center; gap: 10px; }
-    .header h1 { font-size: 20px; font-weight: 700; }
-    .header span { font-size: 12px; background: #22c55e; padding: 3px 10px; border-radius: 20px; color: white; }
-    .tabs { display: flex; background: #1e293b; }
-    .tab { flex: 1; padding: 12px; text-align: center; font-size: 14px; cursor: pointer; border-bottom: 2px solid transparent; color: #94a3b8; }
-    .tab.active { border-bottom: 2px solid #3b82f6; color: white; }
-    .screen { display: none; padding: 20px; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #060B18; color: white; min-height: 100vh; max-width: 430px; margin: 0 auto; }
+
+    /* HEADER */
+    .header { background: linear-gradient(135deg, #1a3a8f, #0f2460); padding: 20px; display: flex; align-items: center; justify-content: space-between; }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .header-logo { font-size: 28px; }
+    .header-title { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+    .header-sub { font-size: 11px; color: #93afd4; margin-top: 2px; }
+    .live-badge { background: #22c55e; color: white; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
+
+    /* TABS */
+    .tabs { display: flex; background: #0d1829; border-bottom: 1px solid #1e2d45; padding: 0 8px; }
+    .tab { flex: 1; padding: 14px 8px; text-align: center; font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; color: #4a6080; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .tab-icon { font-size: 18px; }
+    .tab.active { border-bottom: 3px solid #3b82f6; color: white; }
+
+    /* SCREENS */
+    .screen { display: none; padding: 16px; }
     .screen.active { display: block; }
-    .card { background: #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
-    .card h2 { font-size: 14px; color: #94a3b8; margin-bottom: 8px; }
-    .queue-num { font-size: 48px; font-weight: 700; color: #3b82f6; text-align: center; padding: 10px 0; }
-    .queue-label { text-align: center; font-size: 13px; color: #94a3b8; margin-bottom: 8px; }
-    .info-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
-    .info-box { background: #0f172a; border-radius: 8px; padding: 12px; flex: 1; margin: 0 4px; text-align: center; }
-    .info-box .val { font-size: 20px; font-weight: 700; color: #22c55e; }
-    .info-box .lbl { font-size: 11px; color: #94a3b8; margin-top: 4px; }
-    .btn { width: 100%; padding: 14px; border-radius: 10px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; }
-    .btn-blue { background: #3b82f6; color: white; }
-    .btn-green { background: #22c55e; color: white; }
-    .btn-voice { background: #7c3aed; color: white; }
-    .stop-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #334155; }
+
+    /* CARDS */
+    .card { background: #0d1829; border: 1px solid #1e2d45; border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+    .card-title { font-size: 12px; color: #4a6080; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px; font-weight: 600; }
+
+    /* QUEUE NUMBER */
+    .queue-display { text-align: center; padding: 10px 0 16px; }
+    .queue-number { font-size: 72px; font-weight: 800; color: #3b82f6; line-height: 1; letter-spacing: -2px; }
+    .queue-station { font-size: 14px; color: #93afd4; margin-top: 8px; }
+    .queue-ahead { display: inline-block; background: #1e2d45; border-radius: 20px; padding: 4px 14px; font-size: 12px; color: #93afd4; margin-top: 8px; }
+
+    /* SELECT */
+    .select-wrap { position: relative; margin-bottom: 4px; }
+    .select-wrap::after { content: '▾'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #4a6080; pointer-events: none; }
+    select { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid #1e2d45; background: #060B18; color: white; font-size: 15px; appearance: none; }
+
+    /* STATS ROW */
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .stat-box { background: #0d1829; border: 1px solid #1e2d45; border-radius: 14px; padding: 14px 10px; text-align: center; }
+    .stat-val { font-size: 20px; font-weight: 700; color: #22c55e; }
+    .stat-lbl { font-size: 10px; color: #4a6080; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* BUTTONS */
+    .btn { width: 100%; padding: 16px; border-radius: 14px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s; letter-spacing: 0.02em; }
+    .btn:active { transform: scale(0.97); }
+    .btn-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; }
+    .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); color: white; }
+    .btn-purple { background: linear-gradient(135deg, #7c3aed, #6d28d9); color: white; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+    /* STOP ROWS */
+    .stop-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #1e2d45; }
+    .stop-item:last-child { border-bottom: none; }
+    .stop-rank { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+    .stop-info { flex: 1; }
     .stop-name { font-size: 14px; font-weight: 600; }
-    .stop-count { font-size: 12px; color: #94a3b8; }
-    .bar-wrap { width: 80px; height: 8px; background: #334155; border-radius: 4px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 4px; }
-    select, input { width: 100%; padding: 12px; border-radius: 8px; border: none; background: #0f172a; color: white; font-size: 14px; margin-bottom: 10px; }
-    .payment-box { background: #0f172a; border-radius: 8px; padding: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; margin-right: 6px; }
-    .alert-box { background: #7c3aed22; border: 1px solid #7c3aed; border-radius: 10px; padding: 14px; margin-bottom: 10px; font-size: 13px; color: #c4b5fd; }
+    .stop-count { font-size: 12px; color: #4a6080; margin-top: 2px; }
+    .stop-bar-wrap { width: 70px; }
+    .stop-bar-bg { height: 6px; background: #1e2d45; border-radius: 3px; overflow: hidden; }
+    .stop-bar-fill { height: 100%; border-radius: 3px; transition: width 0.5s; }
+
+    /* VOICE ALERT */
+    .voice-alert { background: #1a0d2e; border: 1px solid #4c1d95; border-radius: 14px; padding: 14px; margin-top: 12px; font-size: 13px; color: #c4b5fd; display: none; line-height: 1.6; }
+
+    /* PAYMENT */
+    .pay-amount { text-align: center; padding: 20px 0; }
+    .pay-big { font-size: 48px; font-weight: 800; color: white; }
+    .pay-currency { font-size: 16px; color: #4a6080; margin-top: 4px; }
+    .pay-features { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .pay-feature { background: #0d1829; border: 1px solid #1e2d45; border-radius: 12px; padding: 12px; text-align: center; font-size: 12px; color: #93afd4; }
+    .pay-feature-icon { font-size: 20px; margin-bottom: 4px; }
+    input { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid #1e2d45; background: #060B18; color: white; font-size: 14px; margin-bottom: 10px; }
+    input::placeholder { color: #4a6080; }
+    .pay-status { text-align: center; font-size: 13px; margin-top: 10px; min-height: 20px; }
+
+    /* ABOUT */
+    .about-hero { text-align: center; padding: 20px 0 10px; }
+    .about-hero-icon { font-size: 56px; }
+    .about-hero-title { font-size: 24px; font-weight: 800; margin-top: 8px; }
+    .about-hero-sub { font-size: 13px; color: #93afd4; margin-top: 6px; line-height: 1.6; }
+    .problem-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #1e2d45; align-items: flex-start; }
+    .problem-item:last-child { border-bottom: none; }
+    .problem-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+    .problem-text { font-size: 13px; color: #93afd4; line-height: 1.5; }
+    .problem-title { font-size: 14px; font-weight: 600; color: white; margin-bottom: 3px; }
+    .sponsor-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .sponsor-tag { background: #1e2d45; border-radius: 20px; padding: 6px 14px; font-size: 12px; color: #93afd4; font-weight: 600; }
   </style>
 </head>
 <body>
 
 <div class="header">
-  <h1>🦁 AmbessaQ</h1>
-  <span>Live</span>
+  <div class="header-left">
+    <div class="header-logo">🦁</div>
+    <div>
+      <div class="header-title">AmbessaQ</div>
+      <div class="header-sub">Smart Bus Queue · Addis Ababa</div>
+    </div>
+  </div>
+  <div class="live-badge">LIVE</div>
 </div>
 
 <div class="tabs">
-  <div class="tab active" onclick="showTab('passenger')">Passenger</div>
-  <div class="tab" onclick="showTab('driver')">Driver</div>
-  <div class="tab" onclick="showTab('pay')">Pay</div>
+  <div class="tab active" onclick="showTab('passenger', this)">
+    <span class="tab-icon">🧍</span>Passenger
+  </div>
+  <div class="tab" onclick="showTab('driver', this)">
+    <span class="tab-icon">🚌</span>Driver
+  </div>
+  <div class="tab" onclick="showTab('pay', this)">
+    <span class="tab-icon">💳</span>Pay
+  </div>
+  <div class="tab" onclick="showTab('about', this)">
+    <span class="tab-icon">📋</span>About
+  </div>
 </div>
 
-<!-- PASSENGER SCREEN -->
+<!-- PASSENGER -->
 <div class="screen active" id="passenger">
   <div class="card">
-    <h2>Your queue number</h2>
-    <div class="queue-num" id="queueNum">--</div>
-    <div class="queue-label" id="queueLabel">Select your station below</div>
-    <select id="stationSelect" onchange="joinQueue()">
-      <option value="">-- Select your station --</option>
-      <option value="Megenagna">Megenagna</option>
-      <option value="Koyefiche">Koyefiche</option>
-      <option value="Tafo">Tafo</option>
-      <option value="Bishoftu">Bishoftu</option>
-      <option value="Merkato">Merkato</option>
-    </select>
-  </div>
-
-  <div class="info-row">
-    <div class="info-box">
-      <div class="val" id="busTime">--</div>
-      <div class="lbl">Bus arriving</div>
+    <div class="card-title">Your queue number</div>
+    <div class="queue-display">
+      <div class="queue-number" id="queueNum">--</div>
+      <div class="queue-station" id="queueStation">Select your station below</div>
+      <div class="queue-ahead" id="queueAhead" style="display:none"></div>
     </div>
-    <div class="info-box">
-      <div class="val" id="seatsLeft">--</div>
-      <div class="lbl">Seats left</div>
-    </div>
-    <div class="info-box">
-      <div class="val" id="waitCount">--</div>
-      <div class="lbl">Waiting</div>
+    <div class="select-wrap">
+      <select id="stationSelect" onchange="joinQueue()">
+        <option value="">-- Select your station --</option>
+        <option value="Megenagna">📍 Megenagna</option>
+        <option value="Koyefiche">📍 Koyefiche</option>
+        <option value="Tafo">📍 Tafo</option>
+        <option value="Bishoftu">📍 Bishoftu</option>
+        <option value="Merkato">📍 Merkato</option>
+        <option value="Piassa">📍 Piassa</option>
+      </select>
     </div>
   </div>
 
-  <button class="btn btn-blue" onclick="showTab('pay')">Pay with Solana →</button>
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-val" id="busTime">--</div>
+      <div class="stat-lbl">Bus ETA</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="seatsLeft">--</div>
+      <div class="stat-lbl">Seats left</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="waitCount">--</div>
+      <div class="stat-lbl">Waiting</div>
+    </div>
+  </div>
+
+  <button class="btn btn-blue" onclick="showTab('pay', document.querySelectorAll('.tab')[2])">
+    💳 Pay with Solana →
+  </button>
 </div>
 
-<!-- DRIVER SCREEN -->
+<!-- DRIVER -->
 <div class="screen" id="driver">
   <div class="card">
-    <h2>Live demand — next stops</h2>
+    <div class="card-title">Live demand — next stops</div>
     <div id="stopList"></div>
   </div>
-  <button class="btn btn-voice" onclick="playVoiceAlert()">🔊 Play Amharic voice alert</button>
-  <div class="alert-box" id="voiceStatus" style="display:none">
-    ⏳ Loading voice alert...
+  <button class="btn btn-purple" onclick="playVoiceAlert()">
+    🔊 Play Amharic voice alert
+  </button>
+  <div class="voice-alert" id="voiceStatus"></div>
+</div>
+
+<!-- PAY -->
+<div class="screen" id="pay">
+  <div class="card">
+    <div class="pay-amount">
+      <div class="pay-big">6 ETB</div>
+      <div class="pay-currency">via Solana blockchain</div>
+    </div>
+    <div class="pay-features">
+      <div class="pay-feature">
+        <div class="pay-feature-icon">⚡</div>
+        Fast payment
+      </div>
+      <div class="pay-feature">
+        <div class="pay-feature-icon">🔒</div>
+        Secure & safe
+      </div>
+      <div class="pay-feature">
+        <div class="pay-feature-icon">📱</div>
+        Mobile first
+      </div>
+      <div class="pay-feature">
+        <div class="pay-feature-icon">💰</div>
+        Low fees
+      </div>
+    </div>
+    <input type="text" placeholder="Your Solana wallet address" id="walletInput" />
+    <button class="btn btn-green" onclick="simulatePay()">✅ Confirm & Pay 6 ETB</button>
+    <div class="pay-status" id="payStatus"></div>
   </div>
 </div>
 
-<!-- PAY SCREEN -->
-<div class="screen" id="pay">
+<!-- ABOUT -->
+<div class="screen" id="about">
   <div class="card">
-    <h2>Ticket payment</h2>
-    <div class="payment-box">
-      <div>
-        <div style="font-size:15px; font-weight:700;">6 ETB</div>
-        <div style="font-size:11px; color:#94a3b8;">via Solana blockchain</div>
-      </div>
-      <div style="font-size:12px; color:#22c55e;"><span class="status-dot"></span>Secure</div>
+    <div class="about-hero">
+      <div class="about-hero-icon">🦁</div>
+      <div class="about-hero-title">AmbessaQ</div>
+      <div class="about-hero-sub">Smart queue & bus management system for Addis Ababa's 4 million daily Ambessa bus passengers</div>
     </div>
-    <input type="text" placeholder="Your Solana wallet address" id="walletInput" />
-    <button class="btn btn-green" onclick="simulatePay()">Confirm & Pay 6 ETB</button>
-    <div id="payStatus" style="margin-top:10px; text-align:center; font-size:13px; color:#22c55e;"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Problems we solve</div>
+    <div class="problem-item">
+      <div class="problem-icon">😤</div>
+      <div class="problem-text">
+        <div class="problem-title">Queue injustice</div>
+        People cut in line using friends, leaving elderly and mothers waiting for hours
+      </div>
+    </div>
+    <div class="problem-item">
+      <div class="problem-icon">⏰</div>
+      <div class="problem-text">
+        <div class="problem-title">Unpredictable buses</div>
+        Passengers wait 45+ minutes with no information on arrival times
+      </div>
+    </div>
+    <div class="problem-item">
+      <div class="problem-icon">🚌</div>
+      <div class="problem-text">
+        <div class="problem-title">Dangerous overcrowding</div>
+        30-seat buses carry 70+ passengers creating theft and safety risks
+      </div>
+    </div>
+    <div class="problem-item">
+      <div class="problem-icon">📍</div>
+      <div class="problem-text">
+        <div class="problem-title">Skipped stations</div>
+        Full buses skip stops leaving passengers stranded with no alternatives
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Powered by</div>
+    <div class="sponsor-row">
+      <div class="sponsor-tag">⚡ Solana</div>
+      <div class="sponsor-tag">🎙️ ElevenLabs</div>
+      <div class="sponsor-tag">▲ Vercel</div>
+      <div class="sponsor-tag">🎒 Dev3pack</div>
+    </div>
   </div>
 </div>
 
 <script>
   const stops = [
-    { name: "Megenagna", waiting: 47, color: "#ef4444" },
-    { name: "Koyefiche", waiting: 31, color: "#f97316" },
-    { name: "Tafo", waiting: 14, color: "#22c55e" },
-    { name: "Bishoftu", waiting: 9, color: "#22c55e" },
-    { name: "Merkato", waiting: 23, color: "#eab308" }
+    { name: "Megenagna", waiting: 47, color: "#ef4444", bg: "#2d0a0a" },
+    { name: "Koyefiche", waiting: 31, color: "#f97316", bg: "#2d1500" },
+    { name: "Merkato", waiting: 23, color: "#eab308", bg: "#2d2200" },
+    { name: "Tafo", waiting: 14, color: "#22c55e", bg: "#0a2d15" },
+    { name: "Bishoftu", waiting: 9, color: "#22c55e", bg: "#0a2d15" },
+    { name: "Piassa", waiting: 6, color: "#3b82f6", bg: "#0a1a2d" }
   ];
 
-  function showTab(tab) {
+  function showTab(id, el) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.getElementById(tab).classList.add('active');
-    event.target.classList.add('active');
+    document.getElementById(id).classList.add('active');
+    if(el) el.classList.add('active');
   }
 
   function joinQueue() {
     const station = document.getElementById('stationSelect').value;
     if (!station) return;
-    const num = Math.floor(Math.random() * 20) + 1;
+    const num = Math.floor(Math.random() * 25) + 1;
     const stop = stops.find(s => s.name === station);
     document.getElementById('queueNum').textContent = num;
-    document.getElementById('queueLabel').textContent = station + ' station · ' + (num - 1) + ' ahead of you';
-    document.getElementById('busTime').textContent = Math.floor(Math.random() * 15) + 3 + ' min';
-    document.getElementById('seatsLeft').textContent = Math.floor(Math.random() * 20) + 5;
+    document.getElementById('queueStation').textContent = '📍 ' + station + ' station';
+    const ahead = document.getElementById('queueAhead');
+    ahead.style.display = 'inline-block';
+    ahead.textContent = (num - 1) + ' passengers ahead of you';
+    document.getElementById('busTime').textContent = Math.floor(Math.random() * 12) + 3 + ' min';
+    document.getElementById('seatsLeft').textContent = Math.floor(Math.random() * 15) + 5;
     document.getElementById('waitCount').textContent = stop ? stop.waiting : '--';
   }
 
   function buildStopList() {
     const list = document.getElementById('stopList');
-    list.innerHTML = stops.map(s => {
+    const ranks = ['🔴','🟠','🟡','🟢','🟢','🔵'];
+    list.innerHTML = stops.map((s, i) => {
       const pct = Math.round((s.waiting / 50) * 100);
-      return '<div class="stop-row">' +
-        '<div><div class="stop-name">' + s.name + '</div>' +
-        '<div class="stop-count">' + s.waiting + ' waiting</div></div>' +
-        '<div class="bar-wrap"><div class="bar-fill" style="width:' + pct + '%;background:' + s.color + '"></div></div>' +
-        '</div>';
+      return '<div class="stop-item">' +
+        '<div class="stop-rank" style="background:' + s.bg + ';color:' + s.color + '">' + (i+1) + '</div>' +
+        '<div class="stop-info"><div class="stop-name">' + s.name + '</div>' +
+        '<div class="stop-count">' + s.waiting + ' passengers waiting</div></div>' +
+        '<div class="stop-bar-wrap"><div class="stop-bar-bg">' +
+        '<div class="stop-bar-fill" style="width:' + pct + '%;background:' + s.color + '"></div>' +
+        '</div></div></div>';
     }).join('');
   }
 
@@ -175,19 +328,24 @@
       const url = URL.createObjectURL(blob);
       const audio = new Audio(url);
       audio.play();
-      box.textContent = '🔊 Playing: "47 passengers waiting at Megenagna — priority stop!"';
+      box.textContent = '🔊 Playing: "Attention! 47 passengers waiting at Megenagna — priority stop!"';
     } catch(e) {
-      box.textContent = '❌ Error playing voice. Check API key.';
+      box.textContent = '❌ Voice error. Check connection.';
     }
   }
 
   function simulatePay() {
     const wallet = document.getElementById('walletInput').value;
     const status = document.getElementById('payStatus');
-    if (!wallet) { status.textContent = '⚠️ Please enter your wallet address'; status.style.color = '#f97316'; return; }
-    status.textContent = '⏳ Processing payment on Solana...';
+    if (!wallet) {
+      status.textContent = '⚠️ Please enter your wallet address';
+      status.style.color = '#f97316';
+      return;
+    }
+    status.textContent = '⏳ Processing on Solana blockchain...';
+    status.style.color = '#93afd4';
     setTimeout(() => {
-      status.textContent = '✅ Payment confirmed! Your ticket is valid. Board the next bus.';
+      status.textContent = '✅ Payment confirmed! Your ticket is valid. Board next bus.';
       status.style.color = '#22c55e';
     }, 2000);
   }
